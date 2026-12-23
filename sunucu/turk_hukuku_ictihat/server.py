@@ -19,7 +19,7 @@ from typing import Literal
 import anyio
 from mcp.server.fastmcp import FastMCP
 
-from . import yayinlar
+from . import belge_arama, yayinlar
 from . import consensus_kaynak as istemci
 
 mcp = FastMCP("turk-hukuku-ictihat")
@@ -146,6 +146,30 @@ async def aihm_ara(ifade: str, dil: Literal["ENG","FRE","TUR","hepsi"]="ENG", sa
 async def aihm_getir(karar_id: str) -> dict:
     """HUDOC sonucundaki kimlikle kararın yayımlanmış metnini getirir."""
     return await anyio.to_thread.run_sync(yayinlar.aihm_getir, karar_id)
+
+
+@mcp.tool()
+async def sigorta_tahkim_dergileri() -> dict:
+    """Sigorta Tahkim Komisyonunun yayımladığı karar dergilerini en yeni sayıdan başlayarak listeler."""
+    return await anyio.to_thread.run_sync(belge_arama.dergiler)
+
+
+@mcp.tool()
+async def sigorta_tahkim_dergisinde_ara(sayi: int, ifade: str, sayfa: int = 1, adet: int = 10) -> dict:
+    """Seçilen derginin PDF metninde ifadeyi arar. Her eşleşen sayfadan ilk pasajı ve sayfa bağlantısını getirir."""
+    return await anyio.to_thread.run_sync(belge_arama.dergide_ara, sayi, ifade, sayfa, adet)
+
+
+@mcp.tool()
+async def sigorta_tahkim_sayfa_getir(sayi: int, pdf_sayfasi: int) -> dict:
+    """Dergideki bir PDF sayfasının metnini getirir. Kararın devamı için izleyen sayfaları açın."""
+    return await anyio.to_thread.run_sync(belge_arama.dergi_sayfasi, sayi, pdf_sayfasi)
+
+
+@mcp.tool()
+async def mevzuat_icinde_ara(mevzuat_id: str, ifade: str, sayfa: int = 1, adet: int = 10) -> dict:
+    """Mevzuat aramasından seçilen belgenin tam metninde ifadeyi arar ve kaynak pasajlarını döndürür."""
+    return await anyio.to_thread.run_sync(belge_arama.mevzuat_icinde, mevzuat_id, ifade, sayfa, adet)
 
 
 @mcp.tool()

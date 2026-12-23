@@ -2,7 +2,9 @@
 
 Yerel MCP sunucusu ile birlikte 124 hukuk ve büro becerisi. Windows veya Mac için [kurulum paketini indirin](https://github.com/huseyinkaya55/consensus-ictihat-mcp/releases/latest/download/Consensus-Ictihat.zip).
 
-1.3.0 sürümü birden fazla resmî sorgunun sonuçlarını birleştirir, kararları eşleşen pasajlarıyla sunar ve alıntıları kaynak metninde denetler. Rekabet Kurulu, KVKK, KİK, AİHM, mevzuat ve Resmî Gazete araçlarının kapsamı kurulum kılavuzunda açıklanmıştır.
+1.4.0 sürümü birden fazla resmî sorgunun sonuçlarını birleştirir, kararları eşleşen pasajlarıyla sunar ve alıntıları kaynak metninde denetler. Rekabet Kurulu, KVKK, KİK, AİHM, mevzuat ve Resmî Gazete araçlarının kapsamı kurulum kılavuzunda açıklanmıştır.
+
+1.4.0 ayrıca Sigorta Tahkim karar dergilerini listeler, seçilen dergide ifade arar ve PDF sayfasını açar. Seçilen mevzuatın tam metninde ifade araması yapar.
 
 [Kurulum kılavuzu](KURULUM.md) · [Beceri kataloğu](KATALOG.md)
 
