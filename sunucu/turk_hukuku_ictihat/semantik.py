@@ -4,12 +4,14 @@ import os
 import re
 from pathlib import Path
 import tempfile
+import sqlite3
 from threading import Lock
 
 import httpx
 
-from . import consensus_kaynak, kurum, konu
+from . import consensus_kaynak, kurum, konu, gerekce, dizin
 from itertools import zip_longest
+from functools import lru_cache
 
 MODEL = "Xenova/multilingual-e5-small"
 SURUM = "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
@@ -84,6 +86,16 @@ def _vektorler(metinler):
     return np.array(vektorler)
 
 
+@lru_cache(maxsize=1)
+def _terim_vektorleri():
+    terimler=tuple(konu.SOZLUK)
+    return terimler,_vektorler(["passage: "+t for t in terimler])
+
+def _anonim_terimler(soru):
+    terimler,vektorler=_terim_vektorleri()
+    puanlar=vektorler @ _vektorler(["query: "+soru])[0]
+    return [terimler[i] for i in puanlar.argsort()[::-1][:3] if puanlar[i]>=.84]
+
 def _adaylar(kaynak, sorgular, sayfa):
     listeler = []
     for sorgu in sorgular:
@@ -116,8 +128,23 @@ def ara(soru, kaynak, on_arama, sayfa, adet, inceleme_limiti=None):
     if not 1 <= len(soru.strip()) <= 2000 or not 1 <= sayfa <= 10000 or not 1 <= adet <= 10:
         raise ValueError("Soru 1–2000 karakter, sayfa 1–10000 ve adet 1–10 arasında olmalı.")
     sorgular = konu.sorgular(soru, kaynak, on_arama.strip())
+    if not sorgular:
+        sorgular=_anonim_terimler(soru)
     kavram = konu.kavramlar(soru)
     adaylar = _adaylar(kaynak, sorgular, sayfa)
+    yerel = []
+    dizin_uyarisi = None
+    if sayfa == 1 and kaynak not in ("kvkk","rekabet","anayasa"):
+        try:
+            yerel = dizin.ara(kaynak,kavram)
+        except (sqlite3.Error,OSError) as exc:
+            dizin_uyarisi = type(exc).__name__
+        birlesik = {}
+        for satir in zip_longest(adaylar,yerel):
+            for k in satir:
+                if k:
+                    birlesik.setdefault(k["id"],k)
+        adaylar = list(birlesik.values())
     if kaynak in ("rekabet", "kvkk", "anayasa"):
         adaylar.sort(key=lambda k: len(konu.kanit(konu.duz(k.get("baslik", "") or ""), kavram)), reverse=True)
     sinir = 16 if kaynak in ("rekabet", "kvkk", "anayasa") else 12
@@ -128,18 +155,16 @@ def ara(soru, kaynak, on_arama, sayfa, adet, inceleme_limiti=None):
     sonuc = dict(kaynak=kaynak, sayfa=sayfa, aday_sayisi=len(adaylar), incelenen=0,
                  kaynak_sorgulari=sorgular, model="multilingual-e5-small", sonuclar=[],
                  okunamayan=0, kapsam="Kaynak sırasından birleştirilen sınırlı aday havuzu")
+    sonuc.update(yerel_aday=len(yerel), dizin_uyarisi=dizin_uyarisi, arastirma_adaylari=[])
     gruplar = []
     for k in adaylar[:sinir]:
         baslik_kaniti = konu.kanit(konu.duz(k.get("baslik") or ""), kavram)
         if kaynak == "kvkk" and {"biyometrik", "mesai"} <= set(kavram) and not {"biyometrik", "mesai"} <= baslik_kaniti:
             continue
         try:
-            if kaynak == "kvkk":
-                metin = kurum.getir(kaynak, k["id"])["metin"]
-            elif kaynak in ("rekabet", "anayasa"):
-                metin = " ".join(filter(None, [k.get("baslik"), k.get("konu")]))
-            else:
-                metin = consensus_kaynak.karar(kaynak, k["id"])["metin"]
+            belge = (kurum.getir(kaynak,k["id"]) if kaynak in ("kvkk","rekabet")
+                     else consensus_kaynak.karar(kaynak,k["id"]))
+            metin = belge["metin"]
         except (httpx.HTTPError, LookupError, ValueError) as hata:
             if isinstance(hata, httpx.HTTPStatusError) and hata.response.status_code == 429 or "sınır" in str(hata):
                 raise
@@ -149,23 +174,57 @@ def ara(soru, kaynak, on_arama, sayfa, adet, inceleme_limiti=None):
         if kaynak not in ("kvkk", "rekabet", "anayasa"):
             from .denetim import metin_kunyesi
             k = dict(k, metin_kunyesi=metin_kunyesi(metin))
-        parcalar = _pasajlar(metin, kavram)
+            if any(not k.get(a) or k[a]!=k["metin_kunyesi"].get(a) for a in ("esas_no","karar_no")):
+                continue
+            try:
+                dizin.ekle(kaynak,k,metin)
+            except (sqlite3.Error,OSError) as exc:
+                sonuc["dizin_uyarisi"]=type(exc).__name__
+            kanit = gerekce.sec(metin,kavram)
+            if not kanit:
+                if _pasajlar(metin,kavram):
+                    sonuc["arastirma_adaylari"].append(dict(k, durum="Mahkemenin kendi gerekçesi ayrıştırılamadı"))
+                continue
+            k=dict(k,**kanit)
+            parcalar=_pasajlar(kanit["mahkeme_pasaji"],kavram)
+        else:
+            if belge.get("sayfa_metinleri"):
+                parcalar=sorted((ps for t in belge["sayfa_metinleri"] for ps in _pasajlar(t,kavram)),
+                                key=lambda ps:len(ps[1]),reverse=True)[:4]
+            else:
+                parcalar=_pasajlar(metin,kavram)
+                if kaynak=="anayasa":
+                    numarali=[]
+                    for p in metin.splitlines():
+                        if re.match(r"^\s*\d+[.)]\s",p):
+                            numarali.extend(_pasajlar(p,kavram))
+                    if numarali:
+                        parcalar=sorted(numarali,key=lambda ps:len(ps[1]),reverse=True)[:4]
+            k=dict(k,belge_turu=belge.get("belge_turu","karar"),eslesme_alani="resmî belge metni")
         if parcalar:
-            gruplar.append((k, parcalar))
+            gruplar.append((k,parcalar,belge))
     if gruplar:
         sorgu_v = _vektorler(["query: " + soru])[0]
-        for k, parcalar in gruplar:
+        for k, parcalar, belge in gruplar:
             puanlar = _vektorler(["passage: " + t for t, _ in parcalar]) @ sorgu_v
             en = max(range(len(parcalar)), key=lambda i: .7*float(puanlar[i]) + .3*len(parcalar[i][1])/len(kavram))
             pasaj, eslesen = parcalar[en]
             benzerlik = float(puanlar[en])
+            if kaynak=="anayasa":
+                no=next((m[1] for line in belge["metin"].splitlines() if pasaj in line
+                         and (m:=re.match(r"^\s*(\d+)[.)]\s",line))),None)
+                k=dict(k,paragraf_no=int(no) if no else None)
+            if belge.get("sayfa_metinleri"):
+                sayfa_no=next((n for n,t in enumerate(belge["sayfa_metinleri"],1) if pasaj in t),None)
+                k=dict(k,pdf_sayfasi=sayfa_no)
             if benzerlik >= .80:
                 puan = .7 * benzerlik + .3 * len(eslesen)/len(kavram)
                 sonuc["sonuclar"].append(dict(k, benzerlik=round(benzerlik, 5), siralama_puani=round(puan, 5),
                                               eslesen_pasaj=pasaj, eslesen_kavramlar=eslesen))
     sonuc["sonuclar"].sort(key=lambda k: k["siralama_puani"], reverse=True)
     sonuc["sonuclar"] = sonuc["sonuclar"][:adet]
+    sonuc["arastirma_adaylari"]=sonuc["arastirma_adaylari"][:adet]
     if not sonuc["sonuclar"]:
         sonuc["uyari"] = ("Resmî kaynağa gönderilecek kısa bir on_arama terimi verin." if not sorgular else
                           "Taranan adaylarda yeterli pasaj kanıtı bulunamadı. Kaynakta emsal bulunmadığı anlamına gelmez.")
-    return sonuc
+    return gerekce.emsal_suz(sonuc,soru,adet)

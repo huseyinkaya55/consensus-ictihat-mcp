@@ -5,7 +5,7 @@ from itertools import zip_longest
 
 import httpx
 
-from . import consensus_kaynak, konu
+from . import consensus_kaynak, konu, gerekce
 from .denetim import metin_kunyesi
 
 SONUC = re.compile(r"^\s*(?:SONUÇ|HÜKÜM|KARAR SONUCU)\s*[:.\-]", re.I | re.M)
@@ -54,7 +54,7 @@ def degerlendir(k, metin, olay, konu_ifadesi, talep):
     kunye = metin_kunyesi(metin)
     if any(not k.get(a) or k[a] != kunye[a] for a in ("esas_no", "karar_no")):
         return None
-    ayrac = list(SONUC.finditer(metin))
+    ayrac = list(gerekce.HUKUM.finditer(metin))
     if len(ayrac) != 1:
         return None
     hukum = metin[ayrac[0].start():].strip()
@@ -68,9 +68,9 @@ def degerlendir(k, metin, olay, konu_ifadesi, talep):
         return None
     anahtar = konu.kavramlar(konu_ifadesi)
     olgular = [t for t in konu.kavramlar(olay) if t not in GENEL]
-    paragraflar = [p.strip() for p in once.splitlines() if p.strip()]
+    paragraflar, _ = gerekce.bolumler(metin)
     kanitlar = []
-    for p in paragraflar[-4:]:
+    for p in paragraflar:
         yonler = _yonler(p, talep, karar_turu)
         if not yonler:
             continue
@@ -84,6 +84,7 @@ def degerlendir(k, metin, olay, konu_ifadesi, talep):
         return None
     yon, eslesen, p = max(kanitlar, key=lambda item: len(item[1]))
     return dict(k, karar_turu=karar_turu, talep_yonu=yon, gerekce_paragrafi=p, hukum_pasaji=hukum,
+                paragraf_no=int(m[1]) if (m:=re.match(r"^(\d+)\.",p)) else None,
                 eslesen_kavramlar=sorted(eslesen), eslesen_kavram_sayisi=len(eslesen))
 
 

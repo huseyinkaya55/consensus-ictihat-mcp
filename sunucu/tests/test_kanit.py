@@ -12,6 +12,7 @@ class KanitTest(unittest.TestCase):
 
     def test_negatif_aday_onerilmez(self):
         with patch.object(semantik, "_adaylar", return_value=[{"id":"1","baslik":"Futbol maçının sonucu"}]), \
+             patch.object(semantik.kurum, "getir", return_value={"metin":"Futbol maçının sonucu"}), \
              patch.object(semantik, "_vektorler", side_effect=AssertionError):
             r = semantik.ara("İhale şartnamesi iptali", "rekabet", "ihale", 1, 3)
         self.assertEqual(r["sonuclar"], [])

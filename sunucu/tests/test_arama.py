@@ -32,6 +32,7 @@ class AramaTesti(unittest.TestCase):
         adaylar = [{"id": "1", "baslik": "ihale teklif incelemesi A"}, {"id": "2", "baslik": "ihale teklif incelemesi B"}]
         vektorler = [np.array([[1, 0]]), np.array([[0, 1]]), np.array([[1, 0]])]
         with patch.object(kurum, "ara", return_value={"sonuclar": adaylar}), \
+             patch.object(kurum, "getir", side_effect=[{"metin": "ihale teklif incelemesi A"}, {"metin": "ihale teklif incelemesi B"}]), \
              patch.object(semantik, "_vektorler", side_effect=vektorler):
             sonuc = semantik.ara("ihale teklif", "rekabet", "", 1, 1)
         self.assertEqual(sonuc["aday_sayisi"], 2)

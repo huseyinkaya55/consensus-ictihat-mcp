@@ -68,16 +68,19 @@ async def ictihat_ara(
 
 
 @mcp.tool()
-async def karar_getir(karar_id: str, mahkeme: str = "adli") -> dict:
+async def karar_getir(karar_id: str, mahkeme: str = "adli", soru: str = "") -> dict:
     """Bir kararın resmî TAM metnini getirir (id + mahkeme, ictihat_ara sonucundan).
 
-    Dönen `metin` kararın künyesi + gerekçesi + hükmüdür. Metni ve künyeyi aynen
+    Soru verilirse mahkemenin kendi gerekçesini ve hükmünü ayrıca ayırır. Dönen `metin` kararın künyesi + gerekçesi + hükmüdür. Metni ve künyeyi aynen
     aktar; esas/karar numarasını ve tarihi değiştirme. `mahkeme`, aramada kullandığın
     değerle aynı olmalı ("adli" → Bedesten, "idari" → Bedesten Danıştay, "anayasa" → AYM).
     """
     m = _coz(mahkeme)
     sonuc = await anyio.to_thread.run_sync(partial(istemci.karar, m, karar_id))
     sonuc["mahkeme_turu"] = m
+    if soru.strip() and m not in ("anayasa",):
+        from . import gerekce, konu
+        sonuc["gerekce_kaniti"]=gerekce.sec(sonuc["metin"],konu.kavramlar(soru))
     return sonuc
 
 
@@ -218,6 +221,20 @@ async def lehe_aleyhe_emsal_ara(olay: str, konu_ifadesi: str, talep: str,
     from . import yon
     return await anyio.to_thread.run_sync(yon.ara, olay, konu_ifadesi, talep, bakis, adet, inceleme_limiti)
 
+
+@mcp.tool()
+async def kurum_bultenleri_listele(kurum: Literal["spk","reklam"], yil: int, sayfa: int=1) -> dict:
+    """SPK veya Reklam Kurulu resmî PDF bültenlerini yıl ve katalog sayfasıyla listeler."""
+    from . import bulten
+    rows=await anyio.to_thread.run_sync(bulten.liste,kurum,yil,sayfa)
+    return dict(kurum=kurum,yil=yil,katalog_sayfasi=sayfa,bultenler=rows)
+
+@mcp.tool()
+async def kurum_bulteninde_ara(kurum: Literal["spk","reklam"], yil: int, sayi: int, ifade: str,
+                                katalog_sayfasi: int=1, sayfa: int=1, adet: int=10) -> dict:
+    """Listelenen bültenin tamamında ifadeyi arar. PDF sayfası, pasaj ve resmî bağlantıyı verir."""
+    from . import bulten
+    return await anyio.to_thread.run_sync(bulten.ara,kurum,yil,sayi,ifade,katalog_sayfasi,sayfa,adet)
 
 def main() -> None:
     import sys

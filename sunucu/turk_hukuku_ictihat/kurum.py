@@ -42,8 +42,8 @@ def _sayfa(url, params):
     return BeautifulSoup(_indir(url, params).decode("utf-8-sig"), "html.parser")
 
 
-def _rekabet(ifade, sayfa):
-    params = dict(sayfaAdi=ifade, YayinlanmaTarihi="", PdfText="", KararTuruID="",
+def _rekabet(ifade, sayfa, pdf=False):
+    params = dict(sayfaAdi="" if pdf else ifade, YayinlanmaTarihi="", PdfText=ifade if pdf else "", KararTuruID="",
                   KararSayisi="", KararTarihi="", page=sayfa)
     s = _sayfa(REKABET + "/tr/Kararlar", params)
     if not s.select_one("#kararList") and "Toplam : 0" not in s.get_text(" ", strip=True):
@@ -85,7 +85,7 @@ def ara(kurum, ifade, sayfa, genislet=True):
         raise ValueError("Geçerli bir sayfa numarası girin.")
     kullanilan = [ifade]
     if kurum == "rekabet":
-        kayitlar = _rekabet(ifade, sayfa)
+        kayitlar = _rekabet(ifade, sayfa, pdf=not genislet)
     elif kurum == "kvkk":
         kayitlar = _kvkk(ifade, sayfa)
         if genislet and not kayitlar and len(ifade.split()) >= 2:
@@ -133,4 +133,4 @@ def getir(kurum, kid):
     if len(metin) < 100:
         raise LookupError("Kaynağın gönderdiği belge eksik.")
     return dict(kurum=kurum, id=kid, kaynak=kaynak, belge_turu=tur,
-                uzunluk=len(metin), metin=metin)
+                uzunluk=len(metin), metin=metin, **({"sayfa_metinleri":sayfalar} if kurum=="rekabet" else {}))
