@@ -19,6 +19,7 @@ from typing import Literal
 import anyio
 from mcp.server.fastmcp import FastMCP
 
+from . import yayinlar
 from . import consensus_kaynak as istemci
 
 mcp = FastMCP("turk-hukuku-ictihat")
@@ -99,16 +100,86 @@ async def kurum_karari_getir(kurum: Literal["rekabet", "kvkk"], karar_id: str) -
 
 @mcp.tool()
 async def semantik_ara(soru: str, kaynak: str = "anayasa", on_arama: str = "",
-                       sayfa: int = 1, adet: int = 5) -> dict:
+                       sayfa: int = 1, adet: int = 5, inceleme_limiti: int | None = None) -> dict:
     """Türkçe soruyu yerel dil modeliyle aday kararların anlamına göre karşılaştırır.
     Kaynak olarak anayasa, yargitay, bam, adli, idari, emsal, kvkk veya rekabet seçin.
     on_arama verilirse bu ifade resmî sitede adayları bulur. Soru yalnız cihazda işlenir.
-    Her çağrı bir kaynak sayfasını tarar. İlk model indirmesi için internet gerekir.
+    Birden çok resmî sorgunun adaylarını birleştirir, yeterli pasaj kanıtı yoksa boş sonuç döner. İlk model indirmesi için internet gerekir.
     Sonuçta kıyaslanan alan, aday sayısı, eşleşen pasaj ve sıralama puanı bulunur."""
     from . import semantik
     kaynak = kaynak.strip().lower()
     tur = kaynak if kaynak in ("kvkk", "rekabet") else _coz(kaynak)
-    return await anyio.to_thread.run_sync(semantik.ara, soru, tur, on_arama, sayfa, adet)
+    return await anyio.to_thread.run_sync(semantik.ara, soru, tur, on_arama, sayfa, adet, inceleme_limiti)
+
+
+
+@mcp.tool()
+async def atif_denetle(karar_id: str, kaynak: str = "yargitay", alinti: str = "",
+                       esas_no: str = "", karar_no: str = "") -> dict:
+    """Resmî metinde birebir alıntıyı ve yargı kararının başlığında E/K numarasını sınar."""
+    from .denetim import denetle
+    tur = kaynak if kaynak in ("rekabet", "kvkk") else _coz(kaynak)
+    return await anyio.to_thread.run_sync(denetle, tur, karar_id, alinti, esas_no, karar_no)
+
+
+@mcp.tool()
+async def kik_karar_ara(ifade: str = "", sayfa: int = 1, adet: int = 10) -> dict:
+    """KİK'in açık duyuru dizinindeki numaralı kurul kararlarını konu veya numarayla arar."""
+    return await anyio.to_thread.run_sync(yayinlar.kik_ara, ifade, sayfa, adet)
+
+
+@mcp.tool()
+async def kik_karar_getir(karar_id: str) -> dict:
+    """KİK aramasındaki duyuru kimliğinden resmî PDF'yi, EKAP karar bağlantısından resmî metni getirir."""
+    islem = yayinlar.ekap_getir if karar_id.startswith("https://") else yayinlar.kik_getir
+    return await anyio.to_thread.run_sync(islem, karar_id)
+
+
+@mcp.tool()
+async def aihm_ara(ifade: str, dil: Literal["ENG","FRE","TUR","hepsi"]="ENG", sayfa: int=1, adet: int=10,
+                   arama_alani: Literal["metin","dava_adi"]="metin") -> dict:
+    """HUDOC AİHM hükümlerini başvuru numarası veya metin ifadesiyle seçili dilde arar."""
+    return await anyio.to_thread.run_sync(yayinlar.aihm_ara, ifade, dil, sayfa, adet, arama_alani)
+
+
+@mcp.tool()
+async def aihm_getir(karar_id: str) -> dict:
+    """HUDOC sonucundaki kimlikle kararın yayımlanmış metnini getirir."""
+    return await anyio.to_thread.run_sync(yayinlar.aihm_getir, karar_id)
+
+
+@mcp.tool()
+async def mevzuat_ara(ifade: str, sayfa: int=1, adet: int=10) -> dict:
+    """Mevzuat adını veya numarasını Adalet Bakanlığı kaynağında arar."""
+    return await anyio.to_thread.run_sync(yayinlar.mevzuat_ara, ifade, sayfa, adet)
+
+
+@mcp.tool()
+async def mevzuat_getir(mevzuat_id: str, madde_no: str = "") -> dict:
+    """Madde numarası verilirse o maddeyi, boşsa düzenlemenin metnini getirir."""
+    if madde_no:
+        return await anyio.to_thread.run_sync(yayinlar.mevzuat_madde, mevzuat_id, madde_no)
+    return await anyio.to_thread.run_sync(yayinlar.mevzuat_getir, mevzuat_id)
+
+
+@mcp.tool()
+async def resmi_gazete_fihrist(tarih: str, mukerrer: int = 0) -> dict:
+    """YYYY-AA-GG tarihindeki Resmî Gazete'nin bağlantılı düzenlemelerini listeler."""
+    return await anyio.to_thread.run_sync(yayinlar.gazete, tarih, mukerrer)
+
+
+@mcp.tool()
+async def resmi_gazete_getir(tarih: str, belge_id: str, mukerrer: int = 0) -> dict:
+    """Fihristteki belge kimliğini aynı sayı üzerinden doğrulayıp yazının metnini getirir."""
+    return await anyio.to_thread.run_sync(yayinlar.gazete_getir, tarih, belge_id, mukerrer)
+
+
+
+@mcp.tool()
+async def emsalleri_karsilastir(karar_kimlikleri: list[str], mahkeme: str = "yargitay") -> dict:
+    """Aynı kaynaktan iki ile beş yargı kararının metin başlığı ve sonuç bölümünü yan yana verir."""
+    from .denetim import karsilastir
+    return await anyio.to_thread.run_sync(karsilastir, karar_kimlikleri, _coz(mahkeme))
 
 
 def main() -> None:

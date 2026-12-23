@@ -1,6 +1,7 @@
 """Consensus İçtihat için resmî Bedesten ve AYM KBB istemcileri."""
 import base64
 import html
+from functools import lru_cache
 import re
 import threading
 import time
@@ -119,7 +120,13 @@ def ara(tur, ifade="", adet=10, sayfa=1, baslangic_tarihi=None,
 
 
 def karar(tur, karar_id):
-    kid = str(karar_id).strip()
+    # Her çağırana ayrı sözlük ver. Başarısız istekler önbelleğe alınmaz.
+    dilim = int(time.monotonic() // 600)
+    return dict(_karar(tur, str(karar_id).strip(), dilim))
+
+
+@lru_cache(maxsize=48)
+def _karar(tur, kid, dilim):
     if tur == "anayasa":
         uid = kid
         eski = re.fullmatch(r"(?:BB/)?(\d{4}/\d+)", kid)

@@ -80,16 +80,30 @@ def _kvkk(ifade, sayfa):
     return sonuc
 
 
-def ara(kurum, ifade, sayfa):
+def ara(kurum, ifade, sayfa, genislet=True):
     if not 1 <= sayfa <= 10000:
         raise ValueError("Geçerli bir sayfa numarası girin.")
+    kullanilan = [ifade]
     if kurum == "rekabet":
         kayitlar = _rekabet(ifade, sayfa)
     elif kurum == "kvkk":
         kayitlar = _kvkk(ifade, sayfa)
+        if genislet and not kayitlar and len(ifade.split()) >= 2:
+            from . import konu
+            kavram = konu.kavramlar(ifade)
+            havuz = {}
+            for terim in konu.sorgular(ifade, "kvkk", ifade):
+                if terim == ifade:
+                    continue
+                kullanilan.append(terim)
+                for kayit in _kvkk(terim, sayfa):
+                    eslesen = konu.kanit(konu.duz(kayit["baslik"]), kavram)
+                    if konu.uygun(eslesen, kavram):
+                        havuz[kayit["id"]] = (len(eslesen), kayit)
+            kayitlar = [k for _, k in sorted(havuz.values(), key=lambda c: c[0], reverse=True)]
     else:
         raise ValueError("Kurum olarak rekabet veya kvkk seçin.")
-    return dict(kurum=kurum, sayfa=sayfa, sonuclar=kayitlar, adet=len(kayitlar))
+    return dict(kurum=kurum, sayfa=sayfa, sonuclar=kayitlar, adet=len(kayitlar), kaynak_sorgulari=kullanilan)
 
 
 def getir(kurum, kid):

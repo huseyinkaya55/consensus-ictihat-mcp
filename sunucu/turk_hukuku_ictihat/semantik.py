@@ -1,13 +1,15 @@
 """Resmî kayıtlardan gelen aday pasajları yerel multilingual-e5 ile sıralar."""
 import hashlib
 import os
+import re
 from pathlib import Path
 import tempfile
 from threading import Lock
 
 import httpx
 
-from . import consensus_kaynak, kurum
+from . import consensus_kaynak, kurum, konu
+from itertools import zip_longest
 
 MODEL = "Xenova/multilingual-e5-small"
 SURUM = "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
@@ -82,53 +84,88 @@ def _vektorler(metinler):
     return np.array(vektorler)
 
 
-def _parcalar(metin):
-    kelimeler = metin.split()
-    bloklar = [" ".join(kelimeler[i:i+100]) for i in range(0, len(kelimeler), 85)]
-    if len(bloklar) <= 8:
-        return bloklar
-    return [bloklar[round(i*(len(bloklar)-1)/7)] for i in range(8)]
-
-
-def ara(soru, kaynak, on_arama, sayfa, adet):
-    soru = soru.strip()
-    if not soru or len(soru) > 2000:
-        raise ValueError("1 ile 2000 karakter arasında bir soru yazın.")
-    if sayfa < 1 or not 1 <= adet <= 10:
-        raise ValueError("Sayfa en az 1, sonuç adedi 1 ile 10 arasında olmalı.")
-    if kaynak in ("rekabet", "kvkk"):
-        liste = kurum.ara(kaynak, on_arama, sayfa)["sonuclar"]
-        alan = "Rekabet Kurulu karar başlıkları" if kaynak == "rekabet" else "KVKK karar özetlerinden pasajlar"
-    else:
-        aym = kaynak == "anayasa"
-        liste = consensus_kaynak.ara(kaynak, on_arama, adet=25 if aym else 5, sayfa=sayfa,
-                                     baslangic_tarihi=None if on_arama else "1900-01-01")["sonuclar"]
-        alan = "AYM konu ve başlıkları" if aym else "Karar başına en çok sekiz tam metin pasajı"
-    sonuc = dict(kaynak=kaynak, sayfa=sayfa, aday_sayisi=len(liste), kapsam=alan,
-                 model="multilingual-e5-small", sonuclar=[])
-    ifadeler = []
-    gruplar = []
-    for kayit in liste:
-        if kaynak == "kvkk":
-            belge = kurum.getir("kvkk", kayit["id"])
-            parcalar = _parcalar(belge["metin"])
-        elif kaynak in ("rekabet", "anayasa"):
-            parcalar = _parcalar(" ".join(filter(None, [kayit.get("baslik"), kayit.get("konu")])))
+def _adaylar(kaynak, sorgular, sayfa):
+    listeler = []
+    for sorgu in sorgular:
+        if kaynak in ("rekabet", "kvkk"):
+            yanit = kurum.ara(kaynak, sorgu, sayfa, genislet=False)
         else:
-            belge = consensus_kaynak.karar(kaynak, kayit["id"])
-            parcalar = _parcalar(belge["metin"])
+            yanit = consensus_kaynak.ara(kaynak, sorgu, adet=24, sayfa=sayfa, siralama="kaynak")
+        listeler.append(yanit["sonuclar"])
+    adaylar = {}
+    for sira in zip_longest(*listeler):
+        for k in sira:
+            if k:
+                adaylar.setdefault(k["id"], k)
+    return list(adaylar.values())
+
+
+def _pasajlar(metin, kavram):
+    kelimeler = list(re.finditer(r"\S+", metin))
+    sonuc = []
+    for i in range(0, len(kelimeler), 75):
+        pasaj = metin[kelimeler[i].start():kelimeler[min(i+114, len(kelimeler)-1)].end()]
+        eslesen = konu.kanit(konu.duz(pasaj), kavram)
+        if konu.uygun(eslesen, kavram):
+            sonuc.append((pasaj, sorted(eslesen)))
+    sonuc.sort(key=lambda x: len(x[1]), reverse=True)
+    return sonuc[:4]
+
+
+def ara(soru, kaynak, on_arama, sayfa, adet, inceleme_limiti=None):
+    if not 1 <= len(soru.strip()) <= 2000 or not 1 <= sayfa <= 10000 or not 1 <= adet <= 10:
+        raise ValueError("Soru 1–2000 karakter, sayfa 1–10000 ve adet 1–10 arasında olmalı.")
+    sorgular = konu.sorgular(soru, kaynak, on_arama.strip())
+    kavram = konu.kavramlar(soru)
+    adaylar = _adaylar(kaynak, sorgular, sayfa)
+    if kaynak in ("rekabet", "kvkk", "anayasa"):
+        adaylar.sort(key=lambda k: len(konu.kanit(konu.duz(k.get("baslik", "") or ""), kavram)), reverse=True)
+    sinir = 16 if kaynak in ("rekabet", "kvkk", "anayasa") else 12
+    if inceleme_limiti is not None:
+        if not 1 <= inceleme_limiti <= 36:
+            raise ValueError("İnceleme limiti 1–36 arasında olmalı.")
+        sinir = inceleme_limiti
+    sonuc = dict(kaynak=kaynak, sayfa=sayfa, aday_sayisi=len(adaylar), incelenen=0,
+                 kaynak_sorgulari=sorgular, model="multilingual-e5-small", sonuclar=[],
+                 okunamayan=0, kapsam="Kaynak sırasından birleştirilen sınırlı aday havuzu")
+    gruplar = []
+    for k in adaylar[:sinir]:
+        baslik_kaniti = konu.kanit(konu.duz(k.get("baslik") or ""), kavram)
+        if kaynak == "kvkk" and {"biyometrik", "mesai"} <= set(kavram) and not {"biyometrik", "mesai"} <= baslik_kaniti:
+            continue
+        try:
+            if kaynak == "kvkk":
+                metin = kurum.getir(kaynak, k["id"])["metin"]
+            elif kaynak in ("rekabet", "anayasa"):
+                metin = " ".join(filter(None, [k.get("baslik"), k.get("konu")]))
+            else:
+                metin = consensus_kaynak.karar(kaynak, k["id"])["metin"]
+        except (httpx.HTTPError, LookupError, ValueError) as hata:
+            if isinstance(hata, httpx.HTTPStatusError) and hata.response.status_code == 429 or "sınır" in str(hata):
+                raise
+            sonuc["okunamayan"] += 1
+            continue
+        sonuc["incelenen"] += 1
+        if kaynak not in ("kvkk", "rekabet", "anayasa"):
+            from .denetim import metin_kunyesi
+            k = dict(k, metin_kunyesi=metin_kunyesi(metin))
+        parcalar = _pasajlar(metin, kavram)
         if parcalar:
-            gruplar.append((kayit, len(ifadeler), len(parcalar)))
-            ifadeler.extend(parcalar)
-    if not ifadeler:
-        return sonuc
-    soru_vektoru = _vektorler(["query: " + soru])[0]
-    belge_vektorleri = _vektorler(["passage: " + p for p in ifadeler])
-    puanlar = belge_vektorleri @ soru_vektoru
-    for kayit, ilk, uzunluk in gruplar:
-        en_iyi = ilk + int(puanlar[ilk:ilk+uzunluk].argmax())
-        sonuc["sonuclar"].append(dict(kayit, benzerlik=round(float(puanlar[en_iyi]), 5),
-                                      eslesen_pasaj=ifadeler[en_iyi]))
-    sonuc["sonuclar"].sort(key=lambda k: k["benzerlik"], reverse=True)
+            gruplar.append((k, parcalar))
+    if gruplar:
+        sorgu_v = _vektorler(["query: " + soru])[0]
+        for k, parcalar in gruplar:
+            puanlar = _vektorler(["passage: " + t for t, _ in parcalar]) @ sorgu_v
+            en = max(range(len(parcalar)), key=lambda i: .7*float(puanlar[i]) + .3*len(parcalar[i][1])/len(kavram))
+            pasaj, eslesen = parcalar[en]
+            benzerlik = float(puanlar[en])
+            if benzerlik >= .80:
+                puan = .7 * benzerlik + .3 * len(eslesen)/len(kavram)
+                sonuc["sonuclar"].append(dict(k, benzerlik=round(benzerlik, 5), siralama_puani=round(puan, 5),
+                                              eslesen_pasaj=pasaj, eslesen_kavramlar=eslesen))
+    sonuc["sonuclar"].sort(key=lambda k: k["siralama_puani"], reverse=True)
     sonuc["sonuclar"] = sonuc["sonuclar"][:adet]
+    if not sonuc["sonuclar"]:
+        sonuc["uyari"] = ("Resmî kaynağa gönderilecek kısa bir on_arama terimi verin." if not sorgular else
+                          "Taranan adaylarda yeterli pasaj kanıtı bulunamadı. Kaynakta emsal bulunmadığı anlamına gelmez.")
     return sonuc

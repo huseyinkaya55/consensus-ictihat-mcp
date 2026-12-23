@@ -29,11 +29,11 @@ class AramaTesti(unittest.TestCase):
                 kurum.getir("kvkk", "1/2024-24")
 
     def test_semantik_puani_pasajla_baglar(self):
-        adaylar = [{"id": "1", "baslik": "A"}, {"id": "2", "baslik": "B"}]
-        vektorler = [np.array([[1, 0]]), np.array([[0, 1], [1, 0]])]
+        adaylar = [{"id": "1", "baslik": "ihale teklif incelemesi A"}, {"id": "2", "baslik": "ihale teklif incelemesi B"}]
+        vektorler = [np.array([[1, 0]]), np.array([[0, 1]]), np.array([[1, 0]])]
         with patch.object(kurum, "ara", return_value={"sonuclar": adaylar}), \
              patch.object(semantik, "_vektorler", side_effect=vektorler):
-            sonuc = semantik.ara("soru", "rekabet", "", 1, 1)
+            sonuc = semantik.ara("ihale teklif", "rekabet", "", 1, 1)
         self.assertEqual(sonuc["aday_sayisi"], 2)
         kayit, = sonuc["sonuclar"]
-        self.assertEqual((kayit["id"], kayit["eslesen_pasaj"]), ("2", "B"))
+        self.assertEqual((kayit["id"], kayit["eslesen_pasaj"]), ("2", "ihale teklif incelemesi B"))

@@ -1,4 +1,5 @@
 # Consensus İçtihat
-Türk yargı kararlarını Bedesten ve Anayasa Mahkemesi Kararlar Bilgi Bankası üzerinden arayan yerel MCP sunucusu. Python 3.11 ve üzeri gerekir. MCP istemcisi sunucuyu standart giriş ve çıkış üzerinden çalıştırır. Araçlar ictihat_ara ve karar_getir'dir. Kurulum ve karar araması için internet bağlantısı gerekir.
 
-1.2.0 ayrıca Rekabet Kurulu kararlarını ve KVKK karar özetlerini arar ve getirir. Semantik arama multilingual-e5-small ile seçilen resmî sonuç sayfasındaki kayıtları cihazda anlamlarına göre sıralar.
+Türkiye ve AİHM kararlarını, mevzuatı ve Resmî Gazete yayınlarını resmî kaynaklardan alan yerel MCP sunucusu. Python 3.11 ve üzeri gerekir. MCP istemcisi sunucuyu standart giriş ve çıkış üzerinden çalıştırır. Karar araştırması için internet bağlantısı gerekir.
+
+Semantik arama yerel multilingual-e5-small modelini kullanır. Eşleşen pasajları gösterir ve yeterli kanıt bulunmayan adayları eler. Ek araçlar alıntıları ve karar başlığındaki künyeyi denetler, emsallerin hüküm bölümlerini karşılaştırır.
