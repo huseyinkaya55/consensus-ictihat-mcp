@@ -16,10 +16,10 @@ KV_KIMLIK = re.compile(r"([0-9]+)/([0-9]{4})-([0-9]+)")
 TARIH = re.compile(r"\b(\d{1,2})[./](\d{1,2})[./](\d{4})\s+tarihl", re.I)
 
 
-def _indir(url, params=None, sinir=6_000_000):
+def _indir(url, params=None, sinir=6_000_000, sure=35):
     # Yönlendirmeler de yalnız aynı resmî HTTPS alanında kalır.
     adres = httpx.URL(url)
-    with httpx.Client(verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT), timeout=35) as client:
+    with httpx.Client(verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT), timeout=sure) as client:
         for _ in range(4):
             with client.stream("GET", adres, params=params) as r:
                 if r.is_redirect:

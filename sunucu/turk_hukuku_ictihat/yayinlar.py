@@ -132,9 +132,18 @@ def _rg_adres(gun, mukerrer):
     return RG + d.strftime("%Y/%m/") + ad + ".htm", ad
 
 
+def _rg_indir(url):
+    # İki adres de aynı resmî arşive aittir. Belge yolunu ve tarihini koru.
+    try:
+        return _indir(url, sinir=25_000_000, sure=10)
+    except httpx.TransportError:
+        return _indir(url.replace("https://www.resmigazete.gov.tr/", "https://resmigazete.gov.tr/", 1),
+                      sinir=25_000_000, sure=15)
+
+
 def gazete(gun, mukerrer=0):
     url, ad = _rg_adres(gun, mukerrer)
-    s = _html(_indir(url))
+    s = _html(_rg_indir(url))
     rows = []
     for a in s.select("a[href]"):
         href = a["href"].strip()
@@ -150,7 +159,7 @@ def gazete_getir(gun, kid, mukerrer):
     k = next((r for r in fihrist["sonuclar"] if r["id"]==kid), None)
     if not k:
         raise ValueError("Belge bu tarihin fihristinde bulunmuyor.")
-    data = _indir(k["kaynak"], sinir=25_000_000)
+    data = _rg_indir(k["kaynak"])
     metin = _pdf(data) if data.startswith(b"%PDF-") else _html(data).get_text("\n",strip=True)
     return _belge(k["kaynak"], metin, id=kid, baslik=k["baslik"])
 
