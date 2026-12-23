@@ -80,6 +80,37 @@ async def karar_getir(karar_id: str, mahkeme: str = "adli") -> dict:
     return sonuc
 
 
+
+@mcp.tool()
+async def kurum_karari_ara(kurum: Literal["rekabet", "kvkk"], ifade: str = "", sayfa: int = 1) -> dict:
+    """Rekabet Kurulu kararlarını başlıkta, KVKK karar özetlerini kurumun sitesinde arar.
+    Bir kaynak sayfasını döndürür. KVKK haber ve duyuruları elenir.
+    Metni almak için aynı kurum ve id ile kurum_karari_getir kullanın."""
+    from . import kurum as kaynak
+    return await anyio.to_thread.run_sync(kaynak.ara, kurum, ifade, sayfa)
+
+
+@mcp.tool()
+async def kurum_karari_getir(kurum: Literal["rekabet", "kvkk"], karar_id: str) -> dict:
+    """Resmî Rekabet Kurulu PDF metnini veya KVKK'nın yayımladığı karar özetini getirir."""
+    from . import kurum as kaynak
+    return await anyio.to_thread.run_sync(kaynak.getir, kurum, karar_id)
+
+
+@mcp.tool()
+async def semantik_ara(soru: str, kaynak: str = "anayasa", on_arama: str = "",
+                       sayfa: int = 1, adet: int = 5) -> dict:
+    """Türkçe soruyu yerel dil modeliyle aday kararların anlamına göre karşılaştırır.
+    Kaynak olarak anayasa, yargitay, bam, adli, idari, emsal, kvkk veya rekabet seçin.
+    on_arama verilirse bu ifade resmî sitede adayları bulur. Soru yalnız cihazda işlenir.
+    Her çağrı bir kaynak sayfasını tarar. İlk model indirmesi için internet gerekir.
+    Sonuçta kıyaslanan alan, aday sayısı, eşleşen pasaj ve sıralama puanı bulunur."""
+    from . import semantik
+    kaynak = kaynak.strip().lower()
+    tur = kaynak if kaynak in ("kvkk", "rekabet") else _coz(kaynak)
+    return await anyio.to_thread.run_sync(semantik.ara, soru, tur, on_arama, sayfa, adet)
+
+
 def main() -> None:
     mcp.run()
 
