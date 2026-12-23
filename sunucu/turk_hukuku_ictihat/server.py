@@ -206,7 +206,26 @@ async def emsalleri_karsilastir(karar_kimlikleri: list[str], mahkeme: str = "yar
     return await anyio.to_thread.run_sync(karsilastir, karar_kimlikleri, _coz(mahkeme))
 
 
+@mcp.tool()
+async def lehe_aleyhe_emsal_ara(olay: str, konu_ifadesi: str, talep: str,
+                                bakis: Literal["talep_eden", "talebe_karsi"] = "talep_eden",
+                                adet: int = 2, inceleme_limiti: int = 12) -> dict:
+    """Aynı olayda seçilen taraf lehine ve aleyhine Yargıtay hukuk emsallerini arar.
+    Olay anlatımı cihazda işlenir. Dış kaynağa yalnız kişisel bilgi içermeyen konu_ifadesi
+    ve talep gönderilir. Örnek konu 'tahliye taahhüdü', talep 'itirazın kaldırılması'.
+    Her iki yönde doğrulanan kararın gerekçesini aynen, hükmünü, künyesini ve kaynağını verir.
+    Talep hakkında açık daire gerekçesi bulunamayan yönde sonuç boş kalır."""
+    from . import yon
+    return await anyio.to_thread.run_sync(yon.ara, olay, konu_ifadesi, talep, bakis, adet, inceleme_limiti)
+
+
 def main() -> None:
+    import sys
+    if sys.platform == "win32":
+        # İlk NumPy yüklemesi Windows'ta MCP iş parçacığında takılabiliyor.
+        import os
+        os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+        import numpy
     mcp.run()
 
 
