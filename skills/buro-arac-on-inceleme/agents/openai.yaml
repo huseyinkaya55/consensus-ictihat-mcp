@@ -1,0 +1,4 @@
+interface:
+  display_name: "Büro aracı ön incelemesi"
+  short_description: "Eklenti vaatlerini izin ve işlev testleriyle değerlendir"
+  default_prompt: "$buro-arac-on-inceleme Bu eklentiyi büro araçlarımızla karşılaştır ve anonim test planı çıkar."

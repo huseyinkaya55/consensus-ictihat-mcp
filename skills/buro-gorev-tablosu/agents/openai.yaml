@@ -1,0 +1,4 @@
+interface:
+  display_name: "Görev tablosu kontrolü"
+  short_description: "Excel görevlerinde açık, eksik ve çift satırları bul"
+  default_prompt: "$buro-gorev-tablosu Görev tablosunu denetle ve kapanış belgesi eksik satırları göster."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Günlük Büro Brifi"
+  short_description: "Takvim, e-posta ve süreleri günlük özetler"
+  default_prompt: "Use $gunluk-buro-brifi to prepare today’s concise law-office agenda and risk brief in Turkish."

@@ -1,0 +1,126 @@
+# Beceri kataloğu
+
+- [aile-hukuku](skills/aile-hukuku/SKILL.md) — Türk hukuku
+- [anayasa-hukuku](skills/anayasa-hukuku/SKILL.md) — Türk hukuku
+- [anayasa-mahkemesi-bireysel-basvuru](skills/anayasa-mahkemesi-bireysel-basvuru/SKILL.md) — Türk hukuku
+- [anayasa-mahkemesi-tarama](skills/anayasa-mahkemesi-tarama/SKILL.md) — Türk hukuku eklentileri
+- [anonim-sirket-genel-kurul](skills/anonim-sirket-genel-kurul/SKILL.md) — Türk hukuku
+- [arac-deger-kaybi-tr-cold-start-interview](skills/arac-deger-kaybi-tr-cold-start-interview/SKILL.md) — Türk hukuku eklentileri
+- [atif-turk-hukuku](skills/atif-turk-hukuku/SKILL.md) — Türk hukuku
+- [avukatlik-meslek-kurallari](skills/avukatlik-meslek-kurallari/SKILL.md) — Türk hukuku
+- [bankacilik-hukuku](skills/bankacilik-hukuku/SKILL.md) — Türk hukuku
+- [basin-medya-hukuku](skills/basin-medya-hukuku/SKILL.md) — Türk hukuku
+- [basvuru-dilekce](skills/basvuru-dilekce/SKILL.md) — Türk hukuku eklentileri
+- [bilirkisi-rapor-inceleme](skills/bilirkisi-rapor-inceleme/SKILL.md) — Türk hukuku
+- [bilirkisi-rapor-itiraz](skills/bilirkisi-rapor-itiraz/SKILL.md) — Türk hukuku eklentileri
+- [bilisim-hukuku-siber](skills/bilisim-hukuku-siber/SKILL.md) — Türk hukuku
+- [birlesme-devralma-ma](skills/birlesme-devralma-ma/SKILL.md) — Türk hukuku
+- [borclar-hukuku-genel](skills/borclar-hukuku-genel/SKILL.md) — Türk hukuku
+- [borclar-hukuku-ozel](skills/borclar-hukuku-ozel/SKILL.md) — Türk hukuku
+- [buro-arac-on-inceleme](skills/buro-arac-on-inceleme/SKILL.md) — Consensus büro becerileri
+- [buro-egitim-foyu](skills/buro-egitim-foyu/SKILL.md) — Consensus büro becerileri
+- [buro-evrak-tasnifi](skills/buro-evrak-tasnifi/SKILL.md) — Consensus büro becerileri
+- [buro-gorev-tablosu](skills/buro-gorev-tablosu/SKILL.md) — Consensus büro becerileri
+- [buro-is-devri](skills/buro-is-devri/SKILL.md) — Consensus büro becerileri
+- [buro-makbuz-on-kontrol](skills/buro-makbuz-on-kontrol/SKILL.md) — Consensus büro becerileri
+- [cevap-dilekce](skills/cevap-dilekce/SKILL.md) — Türk hukuku eklentileri
+- [cevre-hukuku](skills/cevre-hukuku/SKILL.md) — Türk hukuku
+- [ceza-hukuku-genel](skills/ceza-hukuku-genel/SKILL.md) — Türk hukuku
+- [ceza-hukuku-ozel](skills/ceza-hukuku-ozel/SKILL.md) — Türk hukuku
+- [ceza-muhakemesi](skills/ceza-muhakemesi/SKILL.md) — Türk hukuku
+- [consensus-hesap-kontrol](skills/consensus-hesap-kontrol/SKILL.md) — Consensus büro becerileri
+- [consensus-karsi-taraf](skills/consensus-karsi-taraf/SKILL.md) — Consensus büro becerileri
+- [dava-dilekce](skills/dava-dilekce/SKILL.md) — Türk hukuku eklentileri
+- [dava-dilekce-atolyesi](skills/dava-dilekce-atolyesi/SKILL.md) — Türk hukuku
+- [dava-dosya-takip](skills/dava-dosya-takip/SKILL.md) — Türk hukuku
+- [dava-dosyasi-on-inceleme](skills/dava-dosyasi-on-inceleme/SKILL.md) — Consensus büro becerileri
+- [dava-yonetim-tr-cold-start-interview](skills/dava-yonetim-tr-cold-start-interview/SKILL.md) — Türk hukuku eklentileri
+- [deniz-ticareti-hukuku](skills/deniz-ticareti-hukuku/SKILL.md) — Türk hukuku
+- [dilekce-format-kontrol](skills/dilekce-format-kontrol/SKILL.md) — Türk hukuku eklentileri
+- [docx-uretim](skills/docx-uretim/SKILL.md) — Türk hukuku eklentileri
+- [doktrin-atif-zinciri](skills/doktrin-atif-zinciri/SKILL.md) — Consensus büro becerileri
+- [dosya-takip](skills/dosya-takip/SKILL.md) — Türk hukuku eklentileri
+- [durusma-takvimi](skills/durusma-takvimi/SKILL.md) — Türk hukuku eklentileri
+- [e-ticaret-hukuku](skills/e-ticaret-hukuku/SKILL.md) — Türk hukuku
+- [eczacilik-ilac](skills/eczacilik-ilac/SKILL.md) — Türk hukuku
+- [ekonomik-ceza](skills/ekonomik-ceza/SKILL.md) — Türk hukuku
+- [emsal-derleme](skills/emsal-derleme/SKILL.md) — Türk hukuku eklentileri
+- [emsal-tarama](skills/emsal-tarama/SKILL.md) — Türk hukuku eklentileri
+- [enerji-hukuku](skills/enerji-hukuku/SKILL.md) — Türk hukuku
+- [esya-hukuku](skills/esya-hukuku/SKILL.md) — Türk hukuku
+- [fikri-mulkiyet-dava](skills/fikri-mulkiyet-dava/SKILL.md) — Türk hukuku
+- [gayrimenkul-hukuku](skills/gayrimenkul-hukuku/SKILL.md) — Türk hukuku
+- [girisim-startup-hukuku](skills/girisim-startup-hukuku/SKILL.md) — Türk hukuku
+- [goc-yabancilar-hukuku](skills/goc-yabancilar-hukuku/SKILL.md) — Türk hukuku
+- [gorusmeden-is-listesine](skills/gorusmeden-is-listesine/SKILL.md) — Consensus büro becerileri
+- [gumruk-disticaret](skills/gumruk-disticaret/SKILL.md) — Türk hukuku
+- [gunluk-buro-brifi](skills/gunluk-buro-brifi/SKILL.md) — Consensus büro becerileri
+- [hakem-karari-analizi](skills/hakem-karari-analizi/SKILL.md) — Türk hukuku eklentileri
+- [haksiz-fiil-tazminat](skills/haksiz-fiil-tazminat/SKILL.md) — Türk hukuku
+- [hd-bazli-tarama](skills/hd-bazli-tarama/SKILL.md) — Türk hukuku eklentileri
+- [hukuk-burosu-yonetimi](skills/hukuk-burosu-yonetimi/SKILL.md) — Türk hukuku
+- [hukuk-felsefesi-genel-teori](skills/hukuk-felsefesi-genel-teori/SKILL.md) — Türk hukuku
+- [hukuk-metodolojisi](skills/hukuk-metodolojisi/SKILL.md) — Türk hukuku
+- [hukuk-muhakemesi](skills/hukuk-muhakemesi/SKILL.md) — Türk hukuku
+- [hukuk-sayfa-tutarliligi](skills/hukuk-sayfa-tutarliligi/SKILL.md) — Consensus büro becerileri
+- [hukuki-mutalaa](skills/hukuki-mutalaa/SKILL.md) — Türk hukuku
+- [icra-iflas-hukuku](skills/icra-iflas-hukuku/SKILL.md) — Türk hukuku
+- [idare-hukuku-genel](skills/idare-hukuku-genel/SKILL.md) — Türk hukuku
+- [idari-yargilama](skills/idari-yargilama/SKILL.md) — Türk hukuku
+- [ihtarname-tr-cold-start-interview](skills/ihtarname-tr-cold-start-interview/SKILL.md) — Türk hukuku eklentileri
+- [ik-insan-kaynaklari](skills/ik-insan-kaynaklari/SKILL.md) — Türk hukuku
+- [ilk-gorusme-delil-listesi](skills/ilk-gorusme-delil-listesi/SKILL.md) — Consensus büro becerileri
+- [imar-hukuku](skills/imar-hukuku/SKILL.md) — Türk hukuku
+- [infaz-hukuku](skills/infaz-hukuku/SKILL.md) — Türk hukuku
+- [is-hukuku-bireysel](skills/is-hukuku-bireysel/SKILL.md) — Türk hukuku
+- [is-hukuku-toplu](skills/is-hukuku-toplu/SKILL.md) — Türk hukuku
+- [is-sagligi-guvenligi](skills/is-sagligi-guvenligi/SKILL.md) — Türk hukuku
+- [itiraz-dilekce](skills/itiraz-dilekce/SKILL.md) — Türk hukuku eklentileri
+- [kabahatler-hukuku](skills/kabahatler-hukuku/SKILL.md) — Türk hukuku
+- [kamu-ihale-hukuku](skills/kamu-ihale-hukuku/SKILL.md) — Türk hukuku
+- [karar-ozeti](skills/karar-ozeti/SKILL.md) — Türk hukuku eklentileri
+- [kat-mulkiyeti](skills/kat-mulkiyeti/SKILL.md) — Türk hukuku
+- [kep-ihtar](skills/kep-ihtar/SKILL.md) — Türk hukuku eklentileri
+- [kira-hukuku](skills/kira-hukuku/SKILL.md) — Türk hukuku
+- [kisiler-hukuku](skills/kisiler-hukuku/SKILL.md) — Türk hukuku
+- [kiymetli-evrak](skills/kiymetli-evrak/SKILL.md) — Türk hukuku
+- [konkordato-yeniden-yapilandirma](skills/konkordato-yeniden-yapilandirma/SKILL.md) — Türk hukuku
+- [kvkk-uyum-checker](skills/kvkk-uyum-checker/SKILL.md) — Türk hukuku
+- [kvkk-veri-koruma](skills/kvkk-veri-koruma/SKILL.md) — Türk hukuku
+- [mahrumiyet-tazminati](skills/mahrumiyet-tazminati/SKILL.md) — Türk hukuku eklentileri
+- [marka-hukuku](skills/marka-hukuku/SKILL.md) — Türk hukuku
+- [market-value-analizi](skills/market-value-analizi/SKILL.md) — Türk hukuku eklentileri
+- [medeni-hukuk-baslangic](skills/medeni-hukuk-baslangic/SKILL.md) — Türk hukuku
+- [miras-hukuku](skills/miras-hukuku/SKILL.md) — Türk hukuku
+- [muvekkil-iletisim-kaydi](skills/muvekkil-iletisim-kaydi/SKILL.md) — Türk hukuku eklentileri
+- [noter-ihtar](skills/noter-ihtar/SKILL.md) — Türk hukuku eklentileri
+- [patent-faydali-model](skills/patent-faydali-model/SKILL.md) — Türk hukuku
+- [rekabet-hukuku](skills/rekabet-hukuku/SKILL.md) — Türk hukuku
+- [roma-hukuku](skills/roma-hukuku/SKILL.md) — Türk hukuku
+- [sablon-kutuphanesi](skills/sablon-kutuphanesi/SKILL.md) — Türk hukuku eklentileri
+- [sade-hukuk-dili](skills/sade-hukuk-dili/SKILL.md) — Türk hukuku
+- [saglik-hukuku](skills/saglik-hukuku/SKILL.md) — Türk hukuku
+- [sebepsiz-zenginlesme](skills/sebepsiz-zenginlesme/SKILL.md) — Türk hukuku
+- [sermaye-piyasasi-hukuku](skills/sermaye-piyasasi-hukuku/SKILL.md) — Türk hukuku
+- [sigorta-hukuku](skills/sigorta-hukuku/SKILL.md) — Türk hukuku
+- [sigorta-tahkim-tr-cold-start-interview](skills/sigorta-tahkim-tr-cold-start-interview/SKILL.md) — Türk hukuku eklentileri
+- [sirketler-hukuku](skills/sirketler-hukuku/SKILL.md) — Türk hukuku
+- [sosyal-guvenlik](skills/sosyal-guvenlik/SKILL.md) — Türk hukuku
+- [sozlesme-inceleme-redline](skills/sozlesme-inceleme-redline/SKILL.md) — Türk hukuku
+- [spor-hukuku](skills/spor-hukuku/SKILL.md) — Türk hukuku
+- [tahkim-arabuluculuk](skills/tahkim-arabuluculuk/SKILL.md) — Türk hukuku
+- [tapu-kadastro](skills/tapu-kadastro/SKILL.md) — Türk hukuku
+- [taraf-tebligat-cizelgesi](skills/taraf-tebligat-cizelgesi/SKILL.md) — Consensus büro becerileri
+- [tasarim-hukuku](skills/tasarim-hukuku/SKILL.md) — Türk hukuku
+- [tasarruf-delil-karsilastirma](skills/tasarruf-delil-karsilastirma/SKILL.md) — Consensus büro becerileri
+- [tasima-hukuku](skills/tasima-hukuku/SKILL.md) — Türk hukuku
+- [telekomunikasyon-bilisim](skills/telekomunikasyon-bilisim/SKILL.md) — Türk hukuku
+- [telif-haklari](skills/telif-haklari/SKILL.md) — Türk hukuku
+- [ticari-isletme-hukuku](skills/ticari-isletme-hukuku/SKILL.md) — Türk hukuku
+- [tuketici-hukuku](skills/tuketici-hukuku/SKILL.md) — Türk hukuku
+- [vergi-davalari](skills/vergi-davalari/SKILL.md) — Türk hukuku
+- [vergi-hukuku](skills/vergi-hukuku/SKILL.md) — Türk hukuku
+- [web-sayfasi-kayit](skills/web-sayfasi-kayit/SKILL.md) — Consensus büro becerileri
+- [word-bosluk-denetimi](skills/word-bosluk-denetimi/SKILL.md) — Consensus büro becerileri
+- [yapay-zeka-hukuku](skills/yapay-zeka-hukuku/SKILL.md) — Türk hukuku
+- [yargitay-arastirma-tr-cold-start-interview](skills/yargitay-arastirma-tr-cold-start-interview/SKILL.md) — Türk hukuku eklentileri

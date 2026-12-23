@@ -1,0 +1,4 @@
+interface:
+  display_name: "Taraf bazında tebligat çizelgesi"
+  short_description: "Taraf ve evrak bazında tebliğ, iade ve eksikleri ayır"
+  default_prompt: "$taraf-tebligat-cizelgesi Tebligat parçalarını taraflara göre eşleştir, iadeleri ve eksikleri göster."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hukuk sayfası tutarlılığı"
+  short_description: "Site ve sosyal medya metinlerini karşılaştır"
+  default_prompt: "$hukuk-sayfa-tutarliligi Bu sayfa ile gönderiyi aynı kullanıcı sorusu üzerinden karşılaştır."

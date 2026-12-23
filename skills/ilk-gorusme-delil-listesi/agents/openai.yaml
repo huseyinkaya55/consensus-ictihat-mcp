@@ -1,0 +1,4 @@
+interface:
+  display_name: "İlk görüşmede delil listesi"
+  short_description: "Vakıayı belge, eksik ve karşı delille eşleştir"
+  default_prompt: "$ilk-gorusme-delil-listesi Görüşme notundan ilk belge talep listesini ve eksikleri çıkar."

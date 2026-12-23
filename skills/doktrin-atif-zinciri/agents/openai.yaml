@@ -1,0 +1,4 @@
+interface:
+  display_name: "Doktrin atıf zinciri"
+  short_description: "Kaynakçadan ve atıflardan karşı görüşleri bul"
+  default_prompt: "$doktrin-atif-zinciri Bu makaleden hareketle kaynak ve karşı görüş tablosu hazırla."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dava Dosyası Ön İnceleme"
+  short_description: "Dava dosyasını risk ve eksikleriyle özetler"
+  default_prompt: "Use $dava-dosyasi-on-inceleme to review these case documents and prepare a source-backed risk and action summary in Turkish."

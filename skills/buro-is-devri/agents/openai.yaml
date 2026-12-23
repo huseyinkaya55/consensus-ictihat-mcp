@@ -1,0 +1,4 @@
+interface:
+  display_name: "Büro iş devri"
+  short_description: "Yarım kalan işi kanıtları ve sonraki adımla devret"
+  default_prompt: "$buro-is-devri Bu işi yeni oturuma aktaracak kısa bir devir notu hazırla."

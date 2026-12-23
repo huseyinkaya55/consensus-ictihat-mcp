@@ -1,0 +1,4 @@
+interface:
+  display_name: "Büro eğitim föyü"
+  short_description: "Video veya metinden uygulamalı eğitim notu çıkar"
+  default_prompt: "$buro-egitim-foyu Bu eğitimden örnek olaylı tek sayfalık çalışma föyü çıkar."

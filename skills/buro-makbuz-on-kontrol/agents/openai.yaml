@@ -1,0 +1,4 @@
+interface:
+  display_name: "Makbuz ön kontrolü"
+  short_description: "Ödeme zincirindeki belge ve tutar farklarını çıkar"
+  default_prompt: "$buro-makbuz-on-kontrol Bu ödeme ve gider kayıtlarını makbuz öncesi belge kontrolünden geçir."

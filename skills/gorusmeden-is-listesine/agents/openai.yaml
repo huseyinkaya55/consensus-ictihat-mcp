@@ -1,0 +1,4 @@
+interface:
+  display_name: "Görüşmeden iş listesine"
+  short_description: "Yazışma ve görüşmelerden iş ve yanıt taslağı çıkar"
+  default_prompt: "$gorusmeden-is-listesine Bu görüşmeden bekleyen işleri, eksik belgeleri ve yanıt taslağını çıkar."

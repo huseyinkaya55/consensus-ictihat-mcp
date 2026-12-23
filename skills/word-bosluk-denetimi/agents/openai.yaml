@@ -1,0 +1,4 @@
+interface:
+  display_name: "Word boşluk denetimi"
+  short_description: "DOCX dosyasında metne dokunmadan boşlukları tara"
+  default_prompt: "$word-bosluk-denetimi Bu Word belgesindeki boşluk sorunlarını metni değiştirmeden listele."

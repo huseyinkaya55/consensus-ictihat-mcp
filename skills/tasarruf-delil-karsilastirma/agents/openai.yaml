@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tasarruf ve karşı delil incelemesi"
+  short_description: "Devir, bedel ve taraf ilişkisini belgelere göre karşılaştır"
+  default_prompt: "$tasarruf-delil-karsilastirma Devirleri tarih sırasına koy ve her iddiayı karşı deliliyle eşleştir."
